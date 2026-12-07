@@ -1,0 +1,15 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Slideshow</title><style>
+html,body{margin:0;height:100%;background:#000;color:#fff;font-family:system-ui,sans-serif;overflow:hidden}
+#img{width:100%;height:100%;object-fit:contain;transition:opacity .6s;opacity:0}#cap{position:fixed;left:2rem;bottom:1.5rem;font-size:2rem;text-shadow:0 2px 8px #000}
+#empty{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font-size:2rem}</style></head><body>
+<div id="empty">Waiting for photos…</div><img id="img" alt=""><div id="cap"></div>
+<script>
+let last=null,secs=8,queue=[],idle=[],idx=0;const img=document.getElementById('img'),cap=document.getElementById('cap'),empty=document.getElementById('empty');
+async function poll(){try{const d=await (await fetch('api.php?after='+(last??0))).json();secs=d.seconds;
+ if(last===null){idle=d.recent;last=d.max_id}else{
+  d.new.forEach(p=>{last=Math.max(last,p.id);queue.push({url:p.url,name:p.name});p.history.forEach(u=>queue.push({url:u,name:p.name+' (earlier)'}))});
+  if(d.new.length)idle=d.recent}}catch{}setTimeout(poll,3000)}
+function show(s){empty.style.display='none';img.style.opacity=0;setTimeout(()=>{img.src=s.url;cap.textContent=s.name;img.style.opacity=1},300)}
+function tick(){let s=queue.shift();if(!s&&idle.length)s=idle[idx++%idle.length];if(s)show(s);setTimeout(tick,secs*1000)}
+poll();tick();
+</script></body></html>

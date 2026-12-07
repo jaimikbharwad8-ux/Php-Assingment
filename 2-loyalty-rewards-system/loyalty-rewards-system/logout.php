@@ -1,0 +1,1 @@
+<?php require __DIR__."/lib.php"; start(); session_destroy(); header("Location: index.php");
